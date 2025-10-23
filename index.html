@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rialo Quiz App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6fc;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .quiz-container {
+      background: #fff;
+      border-radius: 10px;
+      padding: 30px;
+      width: 400px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #007bff;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 20px;
+    }
+
+    .option {
+      display: block;
+      background: #f1f1f1;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .option:hover {
+      background: #dbe9ff;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 10px 15px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background: #0056b3;
+    }
+
+    .result {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container" id="quizContainer">
+    <h1>Rialo Quiz</h1>
+
+    <!-- Start Screen -->
+    <div id="startScreen">
+      <p>Welcome to the Rialo Multiple Choice Quiz!</p>
+      <button class="btn" id="startBtn">Start Quiz</button>
+    </div>
+
+    <!-- Quiz Section -->
+    <div id="quizContent" style="display: none;">
+      <h2 id="question">Question text</h2>
+      <div id="options"></div>
+      <button class="btn" id="nextBtn">Next</button>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "Which planet is known as the Red Planet?",
+        options: ["A. Venus", "B. Mars", "C. Jupiter", "D. Saturn"],
+        correct: 1
+      },
+      {
+        question: "What is the largest mammal in the world?",
+        options: ["A. Elephant", "B. Blue Whale", "C. Giraffe", "D. Hippopotamus"],
+        correct: 1
+      },
+      {
+        question: "Who painted the Mona Lisa?",
+        options: ["A. Vincent van Gogh", "B. Pablo Picasso", "C. Leonardo da Vinci", "D. Michelangelo"],
+        correct: 2
+      },
+      {
+        question: "What is the chemical symbol for gold?",
+        options: ["A. Go", "B. Gd", "C. Au", "D. Ag"],
+        correct: 2
+      },
+      {
+        question: "Which is the smallest country in the world?",
+        options: ["A. Monaco", "B. Vatican City", "C. San Marino", "D. Liechtenstein"],
+        correct: 1
+      }
+    ];
+
+    const startScreen = document.getElementById("startScreen");
+    const quizContent = document.getElementById("quizContent");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+    const startBtn = document.getElementById("startBtn");
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    // Start Quiz
+    startBtn.onclick = () => {
+      startScreen.style.display = "none";
+      quizContent.style.display = "block";
+      loadQuestion();
+    };
+
+    // Load Questions
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      questionEl.textContent = q.question;
+      optionsEl.innerHTML = "";
+      resultEl.textContent = "";
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement("div");
+        btn.classList.add("option");
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(index);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    // Handle Option Selection
+    function selectOption(selectedIndex) {
+      const q = quizData[currentQuestion];
+      const options = document.querySelectorAll(".option");
+
+      options.forEach((option, index) => {
+        option.style.pointerEvents = "none";
+        if (index === q.correct) {
+          option.style.background = "#c8f7c5";
+        }
+        if (index === selectedIndex && index !== q.correct) {
+          option.style.background = "#f7c5c5";
+        }
+      });
+
+      if (selectedIndex === q.correct) score++;
+    }
+
+    // Next Question Button
+    nextBtn.onclick = () => {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    };
+
+    // Show Final Result + Restart Button
+    function showResult() {
+      questionEl.style.display = "none";
+      optionsEl.style.display = "none";
+      nextBtn.style.display = "none";
+      resultEl.innerHTML = `
+        You scored ${score} out of ${quizData.length}!<br><br>
+        <button class="btn" id="restartBtn">Restart Quiz</button>
+      `;
+
+      document.getElementById("restartBtn").onclick = restartQuiz;
+    }
+
+    // Restart Quiz Function
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      questionEl.style.display = "block";
+      optionsEl.style.display = "block";
+      nextBtn.style.display = "inline-block";
+      resultEl.textContent = "";
+      loadQuestion();
+    }
+  </script>
+</body>
+</html>
